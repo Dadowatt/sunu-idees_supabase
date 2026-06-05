@@ -5,25 +5,41 @@ export default async function handler(req, res) {
 
   const { prompt } = req.body;
 
-  try {
-    const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: "z-ai/glm-4.5-air:free",
-        messages: [
-          { role: "user", content: prompt }
-        ]
-      })
+  const apiKey = process.env.sunu_idee;
+
+  if (!apiKey) {
+    return res.status(500).json({
+      error: "API key missing"
     });
+  }
+
+  try {
+    const response = await fetch(
+      "https://openrouter.ai/api/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model: "z-ai/glm-4.5-air:free",
+          temperature: 0,
+          messages: [
+            { role: "user", content: prompt }
+          ]
+        })
+      }
+    );
 
     const data = await response.json();
-    res.status(200).json(data);
+
+    return res.status(200).json(data);
 
   } catch (error) {
-    res.status(500).json({ error: "Server error" });
+    console.error("OpenRouter crash:", error);
+    return res.status(500).json({
+      error: "Server error"
+    });
   }
 }

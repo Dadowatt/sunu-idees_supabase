@@ -1,29 +1,37 @@
-## Sunu-idée
+# Sunu-idée
 
 ## Présentation
 
 Sunu-idée est une application web de type Single Page Application (SPA) permettant de partager des idées de manière anonyme au sein d'une communauté.
 
-Le projet a été réalisé dans le cadre d'un brief pédagogique portant sur la manipulation du DOM, le CRUD en JavaScript et la persistance des données avec le LocalStorage.
+Le projet a évolué d’une version basée sur le LocalStorage vers une architecture moderne utilisant Supabase pour la base de données, Vercel pour le déploiement et une intelligence artificielle via OpenRouter pour la classification automatique des idées.
 
 ---
+
 ## Lien du projet
+
+https://sunu-idees-supabase.vercel.app/
+
+---
 
 ## Déploiement
 
-https://sunuidees.netlify.app/
+L’application est déployée sur Vercel et fonctionne avec des fonctions serverless pour gérer les appels API sécurisés vers OpenRouter.
 
 ---
 
 ## Objectif du projet
 
-L’objectif est de développer une application Single Page Application (SPA) permettant de :
+L’objectif est de développer une SPA permettant de :
 
 - Créer des idées
-- Afficher les idées sous forme de cartes
+- Classer automatiquement les idées grâce à une IA
+- Afficher les idées sous forme de cartes dynamiques
 - Modifier les idées existantes
 - Supprimer des idées
+- Archiver des idées
 - Filtrer les idées par catégorie
+- Sauvegarder les données dans une base cloud (Supabase)
 
 ---
 
@@ -34,24 +42,50 @@ L’objectif est de développer une application Single Page Application (SPA) pe
 Un formulaire permet d’ajouter une nouvelle idée avec :
 
 - Un titre
-- Une catégorie (Pédagogie, Vie de campus, Amélioration technique, Événement)
 - Une description
+- Une catégorie générée automatiquement par une intelligence artificielle
+
+L’IA analyse le contenu et attribue une catégorie parmi :
+
+- pedagogie
+- campus
+- technique
+- evenement
 
 ---
 
 ## Fonctionnalités complémentaires
 
-- filtrage par catégorie ;
-- système de likes ;
-- affichage dynamique des dates ;
-- sauvegarde automatique dans le LocalStorage ;
-- protection contre l'injection HTML (sanitization des données utilisateur) ;
-- système d’archivage des idées permettant de marquer une idée comme traitée sans la supprimer ;
-- affichage différencié des idées archivées (fond grisé, texte barré et badge "Archivé") ;
+- filtrage des idées par catégorie
+- système de likes dynamique
+- système d’édition des idées
+- suppression des idées avec confirmation
+- archivage des idées
+- affichage dynamique des dates
+- protection contre l’injection HTML (sanitization des données utilisateur)
+- gestion des erreurs côté API
+- classification automatique des idées via OpenRouter
+- stockage cloud via Supabase
 
 ---
 
-### Affichage des idées
+## Intelligence artificielle
+
+L’application utilise OpenRouter pour analyser le contenu des idées et attribuer automatiquement une catégorie.
+
+Le système fonctionne ainsi :
+
+- envoi d’un prompt depuis le frontend vers une API Vercel
+- appel sécurisé à OpenRouter côté backend
+- récupération de la réponse IA
+- nettoyage et validation de la catégorie
+- retour d’une catégorie fiable au frontend
+
+Une validation est effectuée côté backend pour éviter les valeurs invalides et garantir la cohérence des données.
+
+---
+
+## Affichage des idées
 
 Les idées sont affichées dynamiquement sous forme de cartes.
 
@@ -62,48 +96,51 @@ Chaque carte contient :
 - La description
 - Le nombre de likes
 - La date de publication
+- Le statut (actif ou archivé)
 
 ---
 
-### Modification d’une idée
+## Modification d’une idée
 
 Chaque idée peut être modifiée via un bouton d’édition.
 
-Les champs du formulaire sont pré-remplis afin de faciliter la modification.
+Le formulaire est automatiquement pré-rempli avec les données existantes.
 
 ---
 
-### Suppression d’une idée
+## Suppression d’une idée
 
-Une idée peut être supprimée définitivement du tableau et du LocalStorage après confirmation de l’utilisateur.
+Une idée peut être supprimée définitivement après confirmation.
+
+La suppression est synchronisée avec la base de données Supabase.
 
 ---
 
-### Système de likes
+## Archivage des idées
+
+Les idées peuvent être archivées sans être supprimées.
+
+Les idées archivées sont :
+
+- visuellement grisées
+- barrées
+- marquées comme "Archivé"
+
+---
+
+## Système de likes
 
 Chaque idée peut être likée ou unlikée.
 
-Le nombre de likes est sauvegardé dans le LocalStorage et mis à jour dynamiquement sans rechargement de la page.
+Le nombre de likes est mis à jour en temps réel et stocké dans Supabase.
 
 ---
 
-### Filtrage par catégorie
+## Filtrage par catégorie
 
 Un filtre permet d’afficher uniquement les idées correspondant à une catégorie sélectionnée.
 
 Par défaut, toutes les idées sont affichées.
-
----
-
-### Affichage des dates
-
-La date de création des idées est affichée sous forme relative :
-
-- À l’instant
-- Il y a quelques minutes
-- Il y a quelques heures
-- Hier
-- Jours précédents
 
 ---
 
@@ -112,30 +149,81 @@ La date de création des idées est affichée sous forme relative :
 - HTML5
 - CSS3 / Tailwind CSS
 - JavaScript (ES6+)
-- LocalStorage
-- Manipulation du DOM
+- Supabase
+- OpenRouter API
+- Vercel (hébergement + API serverless)
 
 ---
 
-## Fonctionnement technique
+## Architecture du projet
 
-L’application repose sur :
+Le projet repose sur une architecture en trois parties :
 
-- Un tableau JavaScript central contenant toutes les idées
-- Le LocalStorage pour la persistance des données
-- Le rendu dynamique du DOM après chaque action (CRUD)
-- L’utilisation de la délégation d’événements pour les actions sur les cartes
+- Frontend : application SPA en JavaScript vanilla
+- Backend : fonctions serverless sur Vercel (api/chat.js)
+- Base de données : Supabase
+
+Flux de données :
+
+- le frontend envoie une idée
+- le backend appelle l’IA OpenRouter
+- la réponse est validée et normalisée
+- les données sont stockées dans Supabase
+- le frontend affiche les données dynamiquement
 
 ---
 
 ## Installation et utilisation
 
-1. Cloner le projet ou télécharger les fichiers
-2. Ouvrir le fichier index.html dans un navigateur
-3. Utiliser l’application directement sans configuration supplémentaire
+### 1. Cloner le projet
 
----
+```bash
+git clone https://github.com/ton-repo/sunu-idees.git
+cd sunu-idees
 
-## Auteurs
+## 2. Installer Vercel CLI
+npm install -g vercel
 
-Projet réalisé individuellement dans un cadre pédagogique.
+## 3. Lancer le projet en local
+vercel dev
+
+## 4. Configuration des variables d’environnement
+vercel env add sunu_idee
+
+## Ou ajouter dans un fichier .env :
+sunu_idee=VOTRE_CLE_OPENROUTER
+
+## 5. Configuration Supabase
+Créer un projet sur Supabase :
+
+https://supabase.com
+
+## Puis récupérer :
+SUPABASE_URL
+SUPABASE_ANON_KEY
+
+## Les ajouter dans le code :
+const supabaseUrl = "VOTRE_SUPABASE_URL";
+const supabaseKey = "VOTRE_SUPABASE_ANON_KEY";
+
+## 6. Structure de la base de données
+id (primary key)
+titre (text)
+description (text)
+categorie (text)
+likes (integer)
+liked (boolean)
+archive (boolean)
+date (timestamp)
+
+## 7. Lancer l’application
+Une fois la configuration terminée :
+démarrer avec vercel dev
+ouvrir http://localhost:3000
+utiliser l’application avec IA + Supabase
+
+## Prérequis
+Node.js installé
+Compte Supabase
+Clé API OpenRouter
+Vercel CLI installé
