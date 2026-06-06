@@ -414,15 +414,18 @@ formIdees.addEventListener("submit", async (e) => {
   let categorie;
 
   try {
-    // MODE ÉDITION 
-    if (modeEdition) {
-      categorie = categorieInput.value;
+    const categorieChoisie = categorieInput.value;
+
+    if (modeEdition || categorieChoisie) {
+      categorie = categorieChoisie;
     } else {
-      // MODE CRÉATION IA
       btnSubmit.disabled = true;
       btnSubmit.textContent = "Analyse IA en cours...";
 
-      categorie = await detecterCategorieIA(titre, description);
+      categorie = await detecterCategorieIA(
+        titre,
+        description
+      );
     }
   } catch (error) {
     console.error("Erreur IA :", error);
@@ -433,7 +436,7 @@ formIdees.addEventListener("submit", async (e) => {
   }
 
   /*************************************************
-   * MODE CRÉATION 
+   * MODE CRÉATION
    *************************************************/
   if (!modeEdition) {
     const nouvelleIdee = {
@@ -456,11 +459,12 @@ formIdees.addEventListener("submit", async (e) => {
     } catch (error) {
       console.error("Erreur INSERT Supabase :", error);
     }
+  }
 
-    /*************************************************
-     * MODE ÉDITION
-     *************************************************/
-  } else {
+  /*************************************************
+   * MODE ÉDITION
+   *************************************************/
+  else {
     try {
       const { error } = await supabaseClient
         .from("idees")
@@ -496,7 +500,7 @@ murDesIdees.addEventListener("click", (e) => {
     likerIdee(id);
     return;
   }
-  // fonction remplacer
+
   const btnSupprimer = e.target.closest(".btn-supprimer");
   if (btnSupprimer) {
     const id = Number(btnSupprimer.closest("[data-id]").dataset.id);
